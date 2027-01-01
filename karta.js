@@ -36,8 +36,9 @@ const KR = (() => {
     masht(f, x, y) { const z = Math.max(.06, Math.min(2.2, this.z * f)); this.x += (x - this.w / 2) * (1 / this.z - 1 / z); this.y += (y - this.h / 2) * (1 / this.z - 1 / z); this.z = z; this.gran(); }
     k_(x, y, z, f) { if (!f) this.zhd = null; this.x = x; this.y = y; if (z) this.z = z; this.stop = false; this.ris(); }
     vmest(ts, pad = 46, zm = .8) { this.zhd = [ts, pad, zm]; this.stop = false; if (!this.w || !this.h) return; const X = ts.map(t => t[0]), Y = ts.map(t => t[1]), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y); this.k_((a + b) / 2, (c + d) / 2, Math.max(.05, Math.min(zm, (this.w - pad * 2) / (b - a || 1), (this.h - pad * 2) / (d - c || 1))), 1); }
-    znak(id, x, y, html, cls = '') { let e = this.zs.get(id); if (!e) { e = { el: document.createElement('div') }; this.b.append(e.el); this.zs.set(id, e); } if (e.html !== html) { e.el.innerHTML = html; e.html = html; } e.el.className = 'zn ' + cls; e.x = x; e.y = y; this.ris(); }
-    ubr(f) { for (const [i, e] of this.zs) if (f(i)) { e.el.remove(); this.zs.delete(i); } this.ris(); }
+    znak(id, x, y, html, cls = '') { let e = this.zs.get(id); if (!e) { e = { el: document.createElement('div') }; this.b.append(e.el); this.zs.set(id, e); } if (e.html !== html) { e.el.innerHTML = html; e.html = html; } const k = 'zn ' + cls; if (e.el.className !== k) e.el.className = k; e.x = x; e.y = y; this.sdv(e); }
+    sdv(e) { if (this.w) e.el.style.transform = `translate(${(e.x - this.x) * this.z + this.w / 2}px,${(e.y - this.y) * this.z + this.h / 2}px)`; }
+    ubr(f) { for (const [i, e] of this.zs) if (f(i)) { e.el.remove(); this.zs.delete(i); } }
     ris() { if (!this.q) this.q = requestAnimationFrame(() => { this.q = 0; this.risuj(); }); }
     risuj() { const { k, w, h, z, d } = this; if (!w || !this.c.width) return; const S = (c, t, p) => { k.strokeStyle = c; k.lineWidth = t / z; k.stroke(p); }; k.setTransform(1, 0, 0, 1, 0, 0); k.fillStyle = '#eef0eb'; k.fillRect(0, 0, this.c.width, this.c.height); k.setTransform(d * z, 0, 0, d * z, d * (w / 2 - this.x * z), d * (h / 2 - this.y * z)); k.lineJoin = k.lineCap = 'round';
       k.fillStyle = '#d3e6cd'; k.fill(L.p, 'evenodd'); k.fillStyle = '#aed3df'; k.fill(L.v, 'evenodd');
@@ -51,7 +52,7 @@ const KR = (() => {
       if (z < .24) { k.font = '600 14px Onest'; for (const [n, x, y] of [['Ленинский', 560, -2200], ['Октябрьский', 620, -130], ['Первомайский', 420, 2100]]) { const a = X(x), b = Y(y); if (mesto(a, b, 50, 12)) { k.strokeText(n, a, b); k.fillStyle = '#0d4f46'; k.fillText(n, a, b); } } }
       if (z > .22) { k.font = '500 12px Onest'; for (const [n, c, l] of M.n) { if (c === 2 && z < .55 || c === 1 && z < .3) continue; for (let i = 0; i < l.length; i += 3) { const a = X(l[i]), b = Y(l[i + 1]); if (a < -20 || b < -20 || a > w + 20 || b > h + 20) continue; const u = l[i + 2] * Math.PI / 180, r = k.measureText(n).width / 2, q = Math.abs(Math.cos(u)) * r + 7, v = Math.abs(Math.sin(u)) * r + 7; if (!mesto(a, b, q, v)) continue; k.save(); k.translate(a, b); k.rotate(u); k.strokeText(n, 0, 0); k.fillStyle = '#52605b'; k.fillText(n, 0, 0); k.restore(); break; } } }
       if (z > .75) { k.font = '400 11px Onest'; k.fillStyle = '#7c8580'; const a = this.x - w / 2 / z, b = this.y - h / 2 / z; for (let i = Math.floor(a / C); i <= (a + w / z) / C; i++) for (let j = Math.floor(b / C); j <= (b + h / z) / C; j++) for (const q of AK.get(i + ':' + j) ?? []) { const x = X(q.x), y = Y(q.y); if (mesto(x, y, 9, 6)) k.fillText(q.n, x, y); } }
-      for (const e of this.zs.values()) e.el.style.transform = `translate(${X(e.x)}px,${Y(e.y)}px)`; }
+      for (const e of this.zs.values()) this.sdv(e); }
   }
   document.fonts?.load('500 12px Onest').then(() => dispatchEvent(new Event('shrift')));
   return { Karta, okrug, blizh, iskat, put: put_, na, sluch, AD };
